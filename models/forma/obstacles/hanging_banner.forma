@@ -1,0 +1,56 @@
+# Hanging event banner — slide-under, front faces -Y, base at Z=0.
+# Footprint 1.52 x 0.30 m, height 2.45 m. Banner bottom edge ~1.05 m.
+# Budget: 450 tris.
+
+POST_X = 0.70
+POST = 0.08
+POST_H = 2.40
+TOP = 2.45
+
+def mk_post(x) = box(POST, POST, POST_H, z0=0)
+  | move(x, 0, 0)
+  | mat("banner_steel", color=(0.24, 0.29, 0.36), metallic=0.65, roughness=0.38)
+
+def mk_base(x) = box(0.12, 0.30, 0.05, z0=0)
+  | move(x, 0, 0)
+  | mat("banner_base", color=(0.16, 0.18, 0.21), metallic=0.55, roughness=0.45)
+
+def mk_cap(x) = box(0.10, 0.10, 0.05, z0=2.40)
+  | move(x, 0, 0)
+  | mat("banner_gold", color=(0.92, 0.68, 0.16), metallic=0.35, roughness=0.4)
+
+left_post = mk_post(-POST_X) | group("banner/left_post")
+right_post = mk_post(POST_X) | group("banner/right_post")
+left_base = mk_base(-POST_X) | group("banner/left_base")
+right_base = mk_base(POST_X) | group("banner/right_base")
+left_cap = mk_cap(-POST_X) | group("banner/left_cap")
+right_cap = mk_cap(POST_X) | group("banner/right_cap")
+
+top_beam = box(1.40, 0.10, 0.10, z0=2.20)
+  | mat("banner_beam", color=(0.24, 0.29, 0.36), metallic=0.65, roughness=0.38)
+  | group("banner/top_beam")
+
+panel = box(1.32, 0.035, 1.125, z0=1.085)
+  | mat("banner_fabric", color=(0.04, 0.46, 0.50), roughness=0.85)
+  | group("banner/panel")
+
+bottom_rod = cyl(0.035, 1.32, segs=12, axis="x")
+  | move(0, 0, 1.085)
+  | mat("banner_gold", color=(0.92, 0.68, 0.16), metallic=0.35, roughness=0.4)
+  | group("banner/bottom_rod")
+
+band_low = box(1.26, 0.012, 0.07, z0=1.20)
+  | move(0, -0.024, 0)
+  | mat("banner_white", color=(0.93, 0.93, 0.88), roughness=0.8)
+  | group("banner/band_low")
+
+band_high = box(1.26, 0.012, 0.07, z0=2.02)
+  | move(0, -0.024, 0)
+  | mat("banner_white", color=(0.93, 0.93, 0.88), roughness=0.8)
+  | group("banner/band_high")
+
+diamond = box(0.34, 0.014, 0.34)
+  | rot(0, 45, 0)
+  | move(0, -0.026, 1.63)
+  | mat("banner_emblem", color=(0.95, 0.72, 0.20), roughness=0.65)
+  | group("banner/diamond")

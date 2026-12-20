@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/obstacles/delivery_van.glb" id="1"]
+
+[node name="DeliveryVan" type="Node3D"]
+metadata/target_height = 2.25
+metadata/obstacle_type = "tall"
+metadata/tall = true
+metadata/fixed_yaw = 0.0
+metadata/hit_x = 0.78
+metadata/hit_z = 2.08
+
+[node name="Model" parent="." instance=ExtResource("1")]

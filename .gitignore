@@ -29,6 +29,9 @@ commit.sh
 # Raw / external asset packages
 assets/kenney_*/
 
+# Generated Forma previews (rebuild with tools/build_obstacles.sh)
+docs/previews/
+
 # Node.js / Supabase tools
 node_modules/
 npm-debug.log*

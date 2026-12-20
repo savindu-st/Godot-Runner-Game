@@ -17,45 +17,53 @@ static func generate(segment_seed: int) -> Array:
 		var difficulty: float = float(chunk_index) / maxf(float(chunk_count - 1), 1.0)
 		var chunk_rocks: Array = []
 
-		if rng.randf() < SimConstants.BARRIER_CHUNK_CHANCE:
-			object_id = _spawn_barrier(rng, chunk_start, entries, chunk_rocks, lane_last_rock, object_id)
+		var is_gate_chunk: bool = false
+		if difficulty >= SimConstants.GATE_MIN_DIFFICULTY:
+			if rng.randf() < SimConstants.GATE_CHUNK_CHANCE:
+				is_gate_chunk = true
+				object_id = _spawn_gate(rng, chunk_start, entries, lane_last_rock, object_id)
 
-		var target_rocks: int = int(round(lerpf(
-			float(SimConstants.ROCKS_PER_CHUNK_MIN),
-			float(SimConstants.ROCKS_PER_CHUNK_MAX),
-			difficulty
-		)))
-		target_rocks = maxi(target_rocks - chunk_rocks.size(), 1)
+		if not is_gate_chunk:
+			if rng.randf() < SimConstants.BARRIER_CHUNK_CHANCE:
+				object_id = _spawn_barrier(rng, chunk_start, entries, chunk_rocks, lane_last_rock, object_id)
 
-		var lanes: Array = [0, 1, 2]
-		_shuffle_array(lanes, rng)
+			var target_rocks: int = int(round(lerpf(
+				float(SimConstants.ROCKS_PER_CHUNK_MIN),
+				float(SimConstants.ROCKS_PER_CHUNK_MAX),
+				difficulty
+			)))
+			target_rocks = maxi(target_rocks - chunk_rocks.size(), 1)
 
-		for i in target_rocks:
-			var lane: int = lanes[i % lanes.size()]
-			var slot_t: float = (float(i) + 0.5) / float(maxi(target_rocks, 1))
-			var dist: float = chunk_start + 14.0 + slot_t * (SimConstants.CHUNK_LENGTH - 28.0)
-			dist += rng.randf_range(-5.0, 5.0)
-			if not _try_place_rock(entries, chunk_rocks, lane_last_rock, lane, dist, object_id):
-				for alt_lane in lanes:
-					if alt_lane == lane:
-						continue
-					if _try_place_rock(entries, chunk_rocks, lane_last_rock, alt_lane, dist + rng.randf_range(1.0, 6.0), object_id):
-						object_id += 1
-						break
-			else:
-				object_id += 1
+			var lanes: Array = [0, 1, 2]
+			_shuffle_array(lanes, rng)
 
-		var coin_lines: int = int(round(lerpf(
-			float(SimConstants.COIN_LINES_MIN),
-			float(SimConstants.COIN_LINES_MAX),
-			difficulty
-		)))
-		for _j in coin_lines:
-			object_id = _spawn_coin_line(rng, chunk_start, entries, chunk_rocks, object_id)
+			for i in target_rocks:
+				var lane: int = lanes[i % lanes.size()]
+				var slot_t: float = (float(i) + 0.5) / float(maxi(target_rocks, 1))
+				var dist: float = chunk_start + 14.0 + slot_t * (SimConstants.CHUNK_LENGTH - 28.0)
+				dist += rng.randf_range(-5.0, 5.0)
+				var kind: String = _pick_template_kind(rng, difficulty)
+				if not _try_place_rock(entries, chunk_rocks, lane_last_rock, lane, dist, object_id, kind):
+					for alt_lane in lanes:
+						if alt_lane == lane:
+							continue
+						if _try_place_rock(entries, chunk_rocks, lane_last_rock, alt_lane, dist + rng.randf_range(1.0, 6.0), object_id, kind):
+							object_id += 1
+							break
+				else:
+					object_id += 1
 
-		for _burst in 2:
-			if rng.randf() < SimConstants.EXTRA_COIN_BURST_CHANCE:
+			var coin_lines: int = int(round(lerpf(
+				float(SimConstants.COIN_LINES_MIN),
+				float(SimConstants.COIN_LINES_MAX),
+				difficulty
+			)))
+			for _j in coin_lines:
 				object_id = _spawn_coin_line(rng, chunk_start, entries, chunk_rocks, object_id)
+
+			for _burst in 2:
+				if rng.randf() < SimConstants.EXTRA_COIN_BURST_CHANCE:
+					object_id = _spawn_coin_line(rng, chunk_start, entries, chunk_rocks, object_id)
 
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a.distance == b.distance:
@@ -75,7 +83,9 @@ static func _try_place_rock(
 	lane_last_rock: Array,
 	lane: int,
 	dist: float,
-	object_id: int
+	object_id: int,
+	template_kind: String = "",
+	barrier_safe: bool = false
 ) -> bool:
 	dist = round(dist * 512.0) / 512.0
 	if dist - lane_last_rock[lane] < SimConstants.MIN_ROCK_GAP:
@@ -87,9 +97,24 @@ static func _try_place_rock(
 		"distance": dist,
 		"object_id": object_id,
 	}
+	if template_kind != "":
+		entry["template_kind"] = template_kind
+	if barrier_safe:
+		entry["barrier_safe"] = true
 	entries.append(entry)
 	chunk_rocks.append(entry)
 	return true
+
+
+static func _pick_template_kind(rng: SeededRng, difficulty: float) -> String:
+	var roll: float = rng.randf()
+	var tall_chance: float = lerpf(0.10, 0.25, difficulty)
+	var slide_chance: float = lerpf(0.20, 0.30, difficulty)
+	if roll < tall_chance:
+		return "tall"
+	if roll < tall_chance + slide_chance:
+		return "slide"
+	return "jump"
 
 
 static func _spawn_barrier(
@@ -105,7 +130,7 @@ static func _spawn_barrier(
 	# Full 3-lane wall — jump required.
 	for lane in 3:
 		var dist: float = base_dist + rng.randf_range(-SimConstants.BARRIER_SYNC_JITTER, SimConstants.BARRIER_SYNC_JITTER)
-		if _try_place_rock(entries, chunk_rocks, lane_last_rock, lane, dist, object_id):
+		if _try_place_rock(entries, chunk_rocks, lane_last_rock, lane, dist, object_id, "jump", true):
 			object_id += 1
 
 	var coin_count: int = rng.randi_range(SimConstants.BARRIER_COIN_MIN, SimConstants.BARRIER_COIN_MAX)
@@ -117,6 +142,45 @@ static func _spawn_barrier(
 		entries.append({
 			"kind": "coin",
 			"lane": coin_lane,
+			"distance": dist,
+			"object_id": object_id,
+		})
+		object_id += 1
+	return object_id
+
+
+static func _spawn_gate(
+	rng: SeededRng,
+	chunk_start: float,
+	entries: Array,
+	lane_last_rock: Array,
+	object_id: int
+) -> int:
+	# Dedicated gate chunk: one full-width slide gate and a centre-lane coin trail.
+	# No normal rocks, barriers, or extra coin lines share this chunk.
+	var base_dist: float = chunk_start + rng.randf_range(95.0, 135.0)
+	base_dist = round(base_dist * 512.0) / 512.0
+	for lane in 3:
+		lane_last_rock[lane] = base_dist
+
+	entries.append({
+		"kind": "gate",
+		"lane": 1,
+		"distance": base_dist,
+		"object_id": object_id,
+		"template_kind": "slide",
+		"full_width": true,
+	})
+	object_id += 1
+
+	var coin_count: int = rng.randi_range(SimConstants.BARRIER_COIN_MIN, SimConstants.BARRIER_COIN_MAX)
+	var coin_base: float = base_dist - float(coin_count) * SimConstants.MIN_COIN_GAP - 6.0
+	for j in coin_count:
+		var dist: float = coin_base + j * SimConstants.MIN_COIN_GAP
+		dist = round(dist * 512.0) / 512.0
+		entries.append({
+			"kind": "coin",
+			"lane": 1,
 			"distance": dist,
 			"object_id": object_id,
 		})

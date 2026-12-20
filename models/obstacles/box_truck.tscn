@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/obstacles/box_truck.glb" id="1"]
+
+[node name="BoxTruck" type="Node3D"]
+metadata/target_height = 2.7
+metadata/obstacle_type = "tall"
+metadata/tall = true
+metadata/fixed_yaw = 0.0
+metadata/hit_x = 0.75
+metadata/hit_z = 2.1
+
+[node name="Model" parent="." instance=ExtResource("1")]

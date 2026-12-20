@@ -1,6 +1,6 @@
 extends Node
 
-const SIM_VERSION: int = 11
+const SIM_VERSION: int = 12
 const CLIENT_BUILD: String = "dev"
 const API_BASE: String = ""
 const SECURE_SPAWNS: bool = false
@@ -39,6 +39,8 @@ const MIN_COIN_GAP: float = 4.0
 const ROCKS_PER_CHUNK_MIN: int = 8
 const ROCKS_PER_CHUNK_MAX: int = 15
 const BARRIER_CHUNK_CHANCE: float = 0.48
+const GATE_CHUNK_CHANCE: float = 0.08
+const GATE_MIN_DIFFICULTY: float = 0.08
 const BARRIER_SYNC_JITTER: float = 0.6
 const BARRIER_COIN_MIN: int = 10
 const BARRIER_COIN_MAX: int = 18

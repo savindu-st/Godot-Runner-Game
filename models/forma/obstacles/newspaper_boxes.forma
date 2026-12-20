@@ -1,0 +1,61 @@
+# Newspaper vending boxes — jump-over, front faces -Y, base at Z=0.
+# Footprint 1.15 x 0.58 m, height 1.04 m. Budget: 450 tris.
+
+W = 1.15
+D = 0.58
+H = 1.04
+
+plinth = box(W, D, 0.08, z0=0)
+  | mat("news_plinth", color=(0.17, 0.18, 0.20), metallic=0.45, roughness=0.55)
+  | group("news/plinth")
+
+def mk_body(x, mname, col) = box(0.53, 0.50, 0.92, z0=0.06)
+  | move(x, 0, 0)
+  | mat(mname, color=col, roughness=0.5, metallic=0.15)
+
+def mk_roof(x, mname, col) = box(0.53, 0.52, 0.09, z0=0.95)
+  | move(x, 0, 0)
+  | mat(mname, color=col, roughness=0.45, metallic=0.25)
+
+def mk_window(x) = box(0.39, 0.022, 0.34)
+  | move(x, -0.258, 0.64)
+  | mat("news_paper", color=(0.93, 0.90, 0.80), roughness=0.8)
+
+def mk_line(x, z) = box(0.29, 0.012, 0.032)
+  | move(x, -0.273, z)
+  | mat("news_ink", color=(0.32, 0.33, 0.35), roughness=0.8)
+
+def mk_lip(x) = box(0.43, 0.045, 0.03)
+  | move(x, -0.262, 0.335)
+  | mat("news_trim", color=(0.14, 0.15, 0.17), metallic=0.4, roughness=0.5)
+
+def mk_slot(x) = box(0.20, 0.022, 0.055)
+  | move(x, -0.259, 0.875)
+  | mat("news_trim", color=(0.14, 0.15, 0.17), metallic=0.4, roughness=0.5)
+
+def mk_rail(x) = box(0.42, 0.03, 0.04)
+  | move(x, -0.268, 0.13)
+  | mat("news_trim", color=(0.14, 0.15, 0.17), metallic=0.4, roughness=0.5)
+
+left_body = mk_body(-0.31, "news_red", (0.78, 0.12, 0.10)) | group("news/left_body")
+right_body = mk_body(0.31, "news_blue", (0.10, 0.32, 0.68)) | group("news/right_body")
+
+left_roof = mk_roof(-0.31, "news_red_dark", (0.56, 0.08, 0.07)) | group("news/left_roof")
+right_roof = mk_roof(0.31, "news_blue_dark", (0.07, 0.22, 0.50)) | group("news/right_roof")
+
+left_window = mk_window(-0.31) | group("news/left_window")
+right_window = mk_window(0.31) | group("news/right_window")
+
+left_line_a = mk_line(-0.31, 0.71) | group("news/left_line_a")
+left_line_b = mk_line(-0.31, 0.62) | group("news/left_line_b")
+right_line_a = mk_line(0.31, 0.71) | group("news/right_line_a")
+right_line_b = mk_line(0.31, 0.62) | group("news/right_line_b")
+
+left_lip = mk_lip(-0.31) | group("news/left_lip")
+right_lip = mk_lip(0.31) | group("news/right_lip")
+
+left_slot = mk_slot(-0.31) | group("news/left_slot")
+right_slot = mk_slot(0.31) | group("news/right_slot")
+
+left_rail = mk_rail(-0.31) | group("news/left_rail")
+right_rail = mk_rail(0.31) | group("news/right_rail")
