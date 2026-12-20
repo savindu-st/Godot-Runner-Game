@@ -29,7 +29,8 @@ func _init():
 		"run": "res://models/Leonard/running.res",
 		"jump": "res://models/Leonard/jump.res",
 		"slide": "res://models/Leonard/slide.res",
-		"standup": "res://models/Leonard/standup.res"
+		"standup": "res://models/Leonard/standup.res",
+		"idle": "res://models/Leonard/idle.res"
 	}
 	
 	for name in anims:

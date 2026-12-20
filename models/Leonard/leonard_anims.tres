@@ -2,6 +2,7 @@
 
 [ext_resource type="Animation" path="res://models/Leonard/running.res" id="1_run"]
 [ext_resource type="Animation" path="res://models/Leonard/jump.res" id="2_jump"]
+[ext_resource type="Animation" path="res://models/Leonard/idle.res" id="2_te7l4"]
 [ext_resource type="Animation" path="res://models/Leonard/slide.res" id="3_slide"]
 [ext_resource type="Animation" path="res://models/Leonard/death.res" id="4_death"]
 [ext_resource type="Animation" path="res://models/Leonard/standup.res" id="5_xwyqa"]
@@ -9,6 +10,7 @@
 [resource]
 _data = {
 &"death": ExtResource("4_death"),
+&"idle": ExtResource("2_te7l4"),
 &"jump": ExtResource("2_jump"),
 &"run": ExtResource("1_run"),
 &"slide": ExtResource("3_slide"),

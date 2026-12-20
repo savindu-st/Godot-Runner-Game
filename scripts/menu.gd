@@ -28,6 +28,7 @@ var _char_viewport_container: SubViewportContainer
 var _char_viewport: SubViewport
 var _char_3d_root: Node3D
 var _char_model_instance: Node3D
+var _char_overlay_tween: Tween
 var _current_char_index: int = 0
 
 var _menu_name_label: Label
@@ -634,30 +635,52 @@ func _build_char_selection() -> void:
 
 func _show_char_selection() -> void:
 	_hide_store()
+	if _char_overlay_tween and _char_overlay_tween.is_valid():
+		_char_overlay_tween.kill()
 	_current_char_index = GameSettings.selected_character_index
 	if _current_char_index < 0 or _current_char_index >= 2:
 		_current_char_index = 0
 		GameSettings.set_selected_character(0)
 	_refresh_char_preview()
+	if _char_viewport:
+		_char_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_char_overlay_dim.modulate.a = 0
 	_char_overlay.modulate.a = 0
 	_char_overlay.position.y = 50
 	_char_overlay.visible = true
 	_char_overlay_dim.visible = true
-	var t = create_tween().set_parallel(true)
-	t.tween_property(_char_overlay_dim, "modulate:a", 1.0, 0.2)
-	t.tween_property(_char_overlay, "modulate:a", 1.0, 0.2)
-	t.tween_property(_char_overlay, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_char_overlay_tween = create_tween().set_parallel(true)
+	_char_overlay_tween.tween_property(_char_overlay_dim, "modulate:a", 1.0, 0.2)
+	_char_overlay_tween.tween_property(_char_overlay, "modulate:a", 1.0, 0.2)
+	_char_overlay_tween.tween_property(_char_overlay, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _hide_char_selection() -> void:
-	var t = create_tween().set_parallel(true)
-	t.tween_property(_char_overlay_dim, "modulate:a", 0.0, 0.15)
-	t.tween_property(_char_overlay, "modulate:a", 0.0, 0.15)
-	t.tween_property(_char_overlay, "position:y", 50.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.chain().tween_callback(func():
+	if _char_overlay == null:
+		return
+	if _char_overlay_tween and _char_overlay_tween.is_valid():
+		_char_overlay_tween.kill()
+	if not _char_overlay.visible:
+		_stop_char_preview()
+		return
+	_char_overlay_tween = create_tween().set_parallel(true)
+	_char_overlay_tween.tween_property(_char_overlay_dim, "modulate:a", 0.0, 0.15)
+	_char_overlay_tween.tween_property(_char_overlay, "modulate:a", 0.0, 0.15)
+	_char_overlay_tween.tween_property(_char_overlay, "position:y", 50.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_char_overlay_tween.chain().tween_callback(func():
 		_char_overlay.visible = false
 		_char_overlay_dim.visible = false
+		_stop_char_preview()
 	)
+
+func _stop_char_preview() -> void:
+	if _char_viewport:
+		_char_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if _char_model_instance:
+		var anim_player := _find_anim_player(_char_model_instance)
+		if anim_player:
+			anim_player.pause()
+		_char_model_instance.queue_free()
+		_char_model_instance = null
 
 func _cycle_character(dir: int) -> void:
 	_current_char_index += dir
@@ -691,9 +714,7 @@ func _refresh_char_preview() -> void:
 	_char_model_instance.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(scale_val, scale_val, scale_val)), Vector3.ZERO)
 	_char_3d_root.add_child(_char_model_instance)
 	
-	var anim_player = _char_model_instance.get_node_or_null("AnimationPlayer") as AnimationPlayer
-	if anim_player == null:
-		anim_player = _char_model_instance.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var anim_player = _find_anim_player(_char_model_instance)
 	if anim_player:
 		if _current_char_index == 1:
 			for lib_name in anim_player.get_animation_library_list():
@@ -711,25 +732,63 @@ func _refresh_char_preview() -> void:
 					new_lib.add_animation(anim_name, anim)
 				anim_player.remove_animation_library(lib_name)
 				anim_player.add_animation_library(lib_name, new_lib)
-		
-		var target_anim = ""
-		for anim_name in anim_player.get_animation_list():
-			var lower = String(anim_name).to_lower()
-			if "danc" in lower or "idle" in lower:
-				target_anim = anim_name
-				break
-		if target_anim == "":
-			for anim_name in anim_player.get_animation_list():
-				if "run" in String(anim_name).to_lower():
-					target_anim = anim_name
-					break
+
+		var target_anim = _pick_char_preview_anim(anim_player.get_animation_list())
 		if target_anim != "":
-			var anim = anim_player.get_animation(target_anim)
-			if anim:
-				anim.loop_mode = Animation.LOOP_LINEAR
+			_ensure_looping_anim(anim_player, target_anim)
 			anim_player.play(target_anim)
-	
+
 	_matte_meshes(_char_model_instance, Color.WHITE)
+
+
+func _find_anim_player(model: Node) -> AnimationPlayer:
+	if model == null:
+		return null
+	var anim_player := model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if anim_player == null:
+		anim_player = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	return anim_player
+
+
+func _pick_char_preview_anim(anim_names: PackedStringArray) -> String:
+	# Character selection uses a dedicated looping standing idle. Never pick standup
+	# (the in-game getting-up countdown clip) or a locomotion clip when idle is present.
+	for keyword in ["idle", "danc"]:
+		for anim_name in anim_names:
+			var lower := String(anim_name).to_lower()
+			if lower.contains("stand") or lower.contains("run") or lower.contains("jump") or lower.contains("slide") or lower.contains("death"):
+				continue
+			if lower.contains(keyword):
+				return String(anim_name)
+	for anim_name in anim_names:
+		var lower := String(anim_name).to_lower()
+		if lower.contains("stand"):
+			continue
+		if lower.contains("run"):
+			return String(anim_name)
+	return ""
+
+
+func _ensure_looping_anim(anim_player: AnimationPlayer, anim_name: String) -> void:
+	var anim := anim_player.get_animation(anim_name)
+	if anim == null or anim.loop_mode == Animation.LOOP_LINEAR:
+		return
+	# Duplicate before changing loop_mode so the shared library resource is not mutated.
+	var looped := anim.duplicate() as Animation
+	if looped == null:
+		return
+	looped.loop_mode = Animation.LOOP_LINEAR
+	var lib_name := ""
+	var base_name := anim_name
+	var slash := anim_name.find("/")
+	if slash >= 0:
+		lib_name = anim_name.substr(0, slash)
+		base_name = anim_name.substr(slash + 1)
+	var lib := anim_player.get_animation_library(lib_name)
+	if lib == null:
+		return
+	lib.remove_animation(base_name)
+	lib.add_animation(base_name, looped)
 
 
 func _matte_meshes(node: Node, tint: Color = Color.WHITE) -> void:
