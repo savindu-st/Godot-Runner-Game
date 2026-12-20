@@ -1,0 +1,12 @@
+# Traffic cone cluster — jump-over, front faces -Y, base at Z=0.
+# Footprint ~1.0 x 0.84 m, height 0.62 m. Budget: 700 tris.
+
+def mk_cone() = cone(0.22, 0.035, 0.62, segs=12, z0=0)
+  | mat("cone_orange", color=(0.95, 0.32, 0.04), roughness=0.75)
+def mk_band() = cyl(0.155, 0.10, segs=12, z0=0.31)
+  | mat("cone_white", color=(0.92, 0.92, 0.88), roughness=0.55)
+def cone_at(x, y) = mk_cone() | add(mk_band()) | move(x, y, 0)
+
+a = cone_at(-0.28,  0.20) | group("cluster/a")
+b = cone_at( 0.28,  0.20) | group("cluster/b")
+c = cone_at(  0.00, -0.20) | group("cluster/c")

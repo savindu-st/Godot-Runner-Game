@@ -1,0 +1,86 @@
+# Full-width scaffold gate — slide-under across all three lanes, front faces -Y.
+# Footprint 6.40 x 0.36 m, height 2.60 m. Clear opening ~6.04 m; bar underside 1.05 m.
+# No centre posts. Budget: 900 tris.
+
+POST_X = 3.08
+POST = 0.12
+TOP = 2.60
+CROSS_W = 6.30
+CROSS_Z = 1.05
+CROSS_H = 0.22
+STRIPE_W = 0.5727272727
+
+def mk_base(x) = box(0.24, 0.36, 0.05, z0=0)
+  | move(x, 0, 0)
+  | mat("fgate_base", color=(0.16, 0.18, 0.21), metallic=0.55, roughness=0.5)
+
+def mk_post(x) = box(POST, POST, TOP, z0=0)
+  | move(x, 0, 0)
+  | mat("fgate_steel", color=(0.30, 0.34, 0.40), metallic=0.65, roughness=0.4)
+
+def mk_brace(x, tilt) = box(0.06, 0.06, 0.80)
+  | rot(0, tilt, 0)
+  | move(x, 0, 0.40)
+  | mat("fgate_steel", color=(0.30, 0.34, 0.40), metallic=0.65, roughness=0.4)
+
+def mk_reflector(x, z) = box(0.10, 0.018, 0.28)
+  | move(x, -0.068, z)
+  | mat("fgate_yellow", color=(0.95, 0.68, 0.06), roughness=0.55, metallic=0.15)
+
+def mk_white_stripe(x) = box(STRIPE_W, 0.016, 0.20)
+  | move(x, -0.067, CROSS_Z + CROSS_H * 0.5)
+  | mat("fgate_white", color=(0.93, 0.93, 0.88), roughness=0.55)
+
+def mk_hazard_block(x) = box(0.72, 0.014, 0.12)
+  | move(x, -0.086, 2.52)
+  | mat("fgate_dark", color=(0.09, 0.11, 0.16), roughness=0.65)
+
+def mk_panel(x) = box(0.95, 0.07, 0.70, z0=1.62)
+  | move(x, -0.03, 0)
+  | mat("fgate_panel", color=(0.07, 0.12, 0.23), roughness=0.55, metallic=0.15)
+
+def mk_chevron(x, tilt) = box(0.34, 0.018, 0.095)
+  | rot(0, tilt, 0)
+  | move(x, -0.072, 1.99)
+  | mat("fgate_white", color=(0.93, 0.93, 0.88), roughness=0.55)
+
+left_base = mk_base(-POST_X) | group("fgate/left_base")
+right_base = mk_base(POST_X) | group("fgate/right_base")
+left_post = mk_post(-POST_X) | group("fgate/left_post")
+right_post = mk_post(POST_X) | group("fgate/right_post")
+left_brace = mk_brace(-2.905, -20) | group("fgate/left_brace")
+right_brace = mk_brace(2.905, 20) | group("fgate/right_brace")
+
+left_reflector_hi = mk_reflector(-POST_X, 1.56) | group("fgate/left_reflector_hi")
+left_reflector_lo = mk_reflector(-POST_X, 0.86) | group("fgate/left_reflector_lo")
+right_reflector_hi = mk_reflector(POST_X, 1.56) | group("fgate/right_reflector_hi")
+right_reflector_lo = mk_reflector(POST_X, 0.86) | group("fgate/right_reflector_lo")
+
+top_beam = box(CROSS_W, 0.16, 0.16, z0=2.44)
+  | mat("fgate_yellow", color=(0.95, 0.68, 0.06), roughness=0.55, metallic=0.15)
+  | group("fgate/top_beam")
+
+hazard_left = mk_hazard_block(-2.00) | group("fgate/hazard_left")
+hazard_center = mk_hazard_block(0.00) | group("fgate/hazard_center")
+hazard_right = mk_hazard_block(2.00) | group("fgate/hazard_right")
+
+crossbar = box(CROSS_W, 0.12, CROSS_H, z0=CROSS_Z)
+  | mat("fgate_orange", color=(0.95, 0.34, 0.05), roughness=0.6)
+  | group("fgate/crossbar")
+
+stripe_1 = mk_white_stripe(-2.290909) | group("fgate/stripe_1")
+stripe_3 = mk_white_stripe(-1.145455) | group("fgate/stripe_3")
+stripe_5 = mk_white_stripe(0.00) | group("fgate/stripe_5")
+stripe_7 = mk_white_stripe(1.145455) | group("fgate/stripe_7")
+stripe_9 = mk_white_stripe(2.290909) | group("fgate/stripe_9")
+
+panel_left = mk_panel(-2.00) | group("fgate/panel_left")
+panel_center = mk_panel(0.00) | group("fgate/panel_center")
+panel_right = mk_panel(2.00) | group("fgate/panel_right")
+
+chev_left_a = mk_chevron(-2.075, 35) | group("fgate/chev_left_a")
+chev_left_b = mk_chevron(-1.925, -35) | group("fgate/chev_left_b")
+chev_center_a = mk_chevron(-0.075, 35) | group("fgate/chev_center_a")
+chev_center_b = mk_chevron(0.075, -35) | group("fgate/chev_center_b")
+chev_right_a = mk_chevron(1.925, 35) | group("fgate/chev_right_a")
+chev_right_b = mk_chevron(2.075, -35) | group("fgate/chev_right_b")

@@ -1,0 +1,32 @@
+# Concrete planter box with shrub — jump-over, front faces -Y, base at Z=0.
+# Footprint 1.22 x 0.97 m, height ~0.99 m. Budget: 800 tris.
+
+planter = box(1.15, 0.90, 0.45, z0=0)
+  | mat("planter_concrete", color=(0.70, 0.69, 0.65), roughness=0.95)
+  | group("planter/box")
+
+rim = box(1.22, 0.97, 0.08, z0=0.41)
+  | mat("planter_concrete_dark", color=(0.58, 0.57, 0.54), roughness=0.95)
+  | group("planter/rim")
+
+soil = box(1.05, 0.80, 0.06, z0=0.45)
+  | mat("planter_soil", color=(0.22, 0.15, 0.09), roughness=1.0)
+  | group("planter/soil")
+
+shrub_main = sphere(0.27)
+  | decimate(ratio=0.25)
+  | move(0, 0, 0.68)
+  | mat("planter_leaf", color=(0.16, 0.45, 0.16), roughness=0.85)
+  | group("planter/shrub_main")
+
+shrub_side = sphere(0.20)
+  | decimate(ratio=0.25)
+  | move(0.20, 0.12, 0.78)
+  | mat("planter_leaf_dark", color=(0.10, 0.33, 0.12), roughness=0.85)
+  | group("planter/shrub_side")
+
+shrub_back = sphere(0.18)
+  | decimate(ratio=0.25)
+  | move(-0.20, -0.12, 0.76)
+  | mat("planter_leaf", color=(0.16, 0.45, 0.16), roughness=0.85)
+  | group("planter/shrub_back")

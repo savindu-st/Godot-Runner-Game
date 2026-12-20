@@ -8,6 +8,7 @@ var coins_awarded_for_run: bool = false
 var run_active: bool = false
 var run_scroll_start_ms: int = -1
 var _run_scroll_peak_sec: float = 0.0
+var current_seed: int = 0
 
 func _ready() -> void:
 	pass
@@ -37,6 +38,8 @@ func restart_run() -> void:
 	_start_offline_run()
 
 func _start_offline_run() -> void:
+	randomize()
+	current_seed = randi()
 	run_total_coins = 0
 	coins_awarded_for_run = false
 	run_active = true

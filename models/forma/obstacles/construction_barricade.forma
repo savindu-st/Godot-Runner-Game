@@ -1,0 +1,49 @@
+# Construction A-frame barricade — jump-over, front faces -Y, base at Z=0.
+# Footprint ~1.30 x 0.64 m, height 1.02 m. Budget: 400 tris.
+
+W = 1.30
+H = 1.02
+LEG = 0.08
+FOOT_Y = 0.11
+
+def mk_leg(x, y, tilt) = box(LEG, LEG, H)
+  | rot(tilt, 0, 0)
+  | move(x, y, H / 2.0)
+  | mat("barricade_galv", color=(0.55, 0.57, 0.60), metallic=0.65, roughness=0.35)
+
+def mk_foot(x) = box(0.12, 0.64, 0.05, z0=0)
+  | move(x, 0, 0)
+  | mat("barricade_galv", color=(0.55, 0.57, 0.60), metallic=0.65, roughness=0.35)
+
+def mk_panel(i) = box(W / 6.0, 0.012, 0.22)
+  | move(-W / 2.0 + (i + 0.5) * W / 6.0, -0.047, 0.82)
+  | mat("barricade_yellow", color=(0.95, 0.72, 0.05), roughness=0.7)
+
+def mk_panel_black(i) = box(W / 6.0, 0.012, 0.22)
+  | move(-W / 2.0 + (i + 0.5) * W / 6.0, -0.047, 0.82)
+  | mat("barricade_black", color=(0.08, 0.08, 0.07), roughness=0.8)
+
+left_front = mk_leg(-0.58,  FOOT_Y,  12) | group("barricade/left_front_leg")
+left_back  = mk_leg(-0.58, -FOOT_Y, -12) | group("barricade/left_back_leg")
+right_front = mk_leg( 0.58,  FOOT_Y,  12) | group("barricade/right_front_leg")
+right_back  = mk_leg( 0.58, -FOOT_Y, -12) | group("barricade/right_back_leg")
+
+left_foot = mk_foot(-0.58) | group("barricade/left_foot")
+right_foot = mk_foot(0.58) | group("barricade/right_foot")
+
+board = box(W, 0.09, 0.30)
+  | move(0, 0, 0.82)
+  | mat("barricade_yellow", color=(0.95, 0.72, 0.05), roughness=0.7)
+  | group("barricade/board")
+
+brace = box(W, 0.06, 0.07)
+  | move(0, 0, 0.48)
+  | mat("barricade_galv", color=(0.55, 0.57, 0.60), metallic=0.65, roughness=0.35)
+  | group("barricade/lower_brace")
+
+p0 = mk_panel(0) | group("barricade/panel_0")
+p1 = mk_panel_black(1) | group("barricade/panel_1")
+p2 = mk_panel(2) | group("barricade/panel_2")
+p3 = mk_panel_black(3) | group("barricade/panel_3")
+p4 = mk_panel(4) | group("barricade/panel_4")
+p5 = mk_panel_black(5) | group("barricade/panel_5")

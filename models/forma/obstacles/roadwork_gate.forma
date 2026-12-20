@@ -1,0 +1,57 @@
+# Roadwork scaffold gate — slide-under, front faces -Y, base at Z=0.
+# One lane: 1.60 m wide, 0.44 m deep, 2.30 m tall. Crossbar bottom at 0.92 m.
+# Budget: 600 tris.
+
+W = 1.52
+POST = 0.09
+H = 2.30
+BAR_Z = 1.03
+BAR_H = 0.22
+
+def mk_post(x) = box(POST, POST, H, z0=0)
+  | move(x, 0, 0)
+  | mat("gate_yellow", color=(0.93, 0.70, 0.06), roughness=0.7)
+
+def mk_base(x) = box(0.18, 0.30, 0.04, z0=0)
+  | move(x, 0, 0)
+  | mat("gate_steel", color=(0.40, 0.42, 0.45), metallic=0.7, roughness=0.4)
+
+def mk_brace(x, tilt) = box(0.06, 0.06, 1.00)
+  | rot(0, tilt, 0)
+  | move(x, 0, 0.50)
+  | mat("gate_steel", color=(0.40, 0.42, 0.45), metallic=0.7, roughness=0.4)
+
+def mk_stripe_orange(i) = box(W / 8.0, 0.012, BAR_H - 0.02)
+  | move(-W / 2.0 + (i + 0.5) * W / 8.0, -0.066, BAR_Z)
+  | mat("gate_orange", color=(0.95, 0.32, 0.04), roughness=0.7)
+
+def mk_stripe_white(i) = box(W / 8.0, 0.012, BAR_H - 0.02)
+  | move(-W / 2.0 + (i + 0.5) * W / 8.0, -0.066, BAR_Z)
+  | mat("gate_white", color=(0.92, 0.92, 0.88), roughness=0.55)
+
+left_post = mk_post(-0.715) | group("gate/left_post")
+right_post = mk_post(0.715) | group("gate/right_post")
+left_base = mk_base(-0.715) | group("gate/left_base")
+right_base = mk_base(0.715) | group("gate/right_base")
+
+left_brace = mk_brace(-0.56, -18) | group("gate/left_brace")
+right_brace = mk_brace(0.56, 18) | group("gate/right_brace")
+
+crossbar = box(W, 0.13, BAR_H)
+  | move(0, 0, BAR_Z)
+  | mat("gate_orange", color=(0.95, 0.32, 0.04), roughness=0.7)
+  | group("gate/crossbar")
+
+top_beam = box(W, 0.08, 0.10)
+  | move(0, 0, 2.22)
+  | mat("gate_yellow", color=(0.93, 0.70, 0.06), roughness=0.7)
+  | group("gate/top_beam")
+
+p0 = mk_stripe_orange(0) | group("gate/stripe_0")
+p1 = mk_stripe_white(1) | group("gate/stripe_1")
+p2 = mk_stripe_orange(2) | group("gate/stripe_2")
+p3 = mk_stripe_white(3) | group("gate/stripe_3")
+p4 = mk_stripe_orange(4) | group("gate/stripe_4")
+p5 = mk_stripe_white(5) | group("gate/stripe_5")
+p6 = mk_stripe_orange(6) | group("gate/stripe_6")
+p7 = mk_stripe_white(7) | group("gate/stripe_7")

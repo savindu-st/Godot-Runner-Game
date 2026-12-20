@@ -1,0 +1,18 @@
+# Striped oil drum — jump-over, front faces -Y, base at Z=0.
+# Footprint 0.62 x 0.62 m, height 0.92 m. Budget: 350 tris.
+
+body = cyl(0.30, 0.90, segs=16, z0=0)
+  | mat("drum_orange", color=(0.95, 0.36, 0.04), roughness=0.7)
+  | group("drum/body")
+
+band_low = cyl(0.307, 0.14, segs=16, z0=0.17)
+  | mat("drum_white", color=(0.93, 0.93, 0.88), roughness=0.55)
+  | group("drum/band_low")
+
+band_high = cyl(0.307, 0.14, segs=16, z0=0.55)
+  | mat("drum_white", color=(0.93, 0.93, 0.88), roughness=0.55)
+  | group("drum/band_high")
+
+rim = cyl(0.312, 0.04, segs=16, z0=0.88)
+  | mat("drum_rim", color=(0.25, 0.26, 0.28), metallic=0.6, roughness=0.4)
+  | group("drum/rim")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="PackedScene" uid="uid://vqbje6mv5arl" path="res://scenes/player/player_scene.tscn" id="1"]
 [ext_resource type="Material" path="res://models/ground_concrete.tres" id="2"]
@@ -7,10 +7,19 @@
 [ext_resource type="PackedScene" path="res://models/city/building2.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://models/city/building3.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://models/city/streetlamp.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://models/city/trash_can.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://models/city/fire_hydrant.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://models/city/jersey_barrier.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://models/city/barrier_fence.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://models/obstacles/traffic_cone_cluster.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://models/obstacles/construction_barricade.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://models/obstacles/striped_drum.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://models/obstacles/planter_box.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://models/obstacles/roadwork_gate.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://models/obstacles/box_truck.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://models/obstacles/newspaper_boxes.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://models/obstacles/overturned_cart.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://models/obstacles/hanging_banner.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://models/obstacles/overhead_pipe_gantry.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://models/obstacles/delivery_van.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://models/obstacles/full_width_scaffold_gate.tscn" id="26"]
 [ext_resource type="Material" path="res://models/road_city.tres" id="14"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
@@ -45,10 +54,10 @@ size = Vector2(80, 75)
 script = ExtResource("3")
 map_trees = [ExtResource("7")]
 map_glb_trees = Array[String](["res://assets/buildings.glb"])
-map_obstacles = [ExtResource("8"), ExtResource("9"), ExtResource("10")]
+map_obstacles = [ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26")]
 fence_scene = ExtResource("13")
 road_material = ExtResource("14")
-map_glb_obstacles = Array[String](["res://assets/lowpoly_cars_pickup_sedan_police_stationwagon.glb", "res://assets/billboard.glb", "res://assets/solo_billboard.glb"])
+map_glb_obstacles = Array[String](["res://assets/lowpoly_cars_pickup_sedan_police_stationwagon.glb"])
 map_street_names = Array[String](["Main St", "5th Avenue", "Broadway", "Wall St", "King's Road"])
 has_special_arch = false
 dense_environment = true

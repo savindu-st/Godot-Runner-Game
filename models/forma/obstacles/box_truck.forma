@@ -1,0 +1,76 @@
+# Box truck — tall lane-change blocker, front faces -Y, base at Z=0.
+# Footprint 1.45 x 4.28 m, height 2.70 m. Budget: 1200 tris.
+
+def mk_wheel(px, py) = cyl(0.34, 0.16, segs=16, axis="x")
+  | move(px, py, 0.34)
+  | mat("truck_tyre", color=(0.06, 0.06, 0.06), roughness=0.9)
+
+cargo = box(1.44, 2.35, 2.05, z0=0.65)
+  | move(0, 0.85, 0)
+  | mat("truck_box", color=(0.88, 0.88, 0.84), roughness=0.6)
+  | group("truck/cargo")
+
+cab = box(1.40, 1.55, 1.15, z0=0.55)
+  | move(0, -1.25, 0)
+  | mat("truck_cab", color=(0.16, 0.36, 0.62), metallic=0.35, roughness=0.4)
+  | group("truck/cab")
+
+chassis = box(1.28, 3.55, 0.22, z0=0.33)
+  | move(0, 0.20, 0)
+  | mat("truck_chassis", color=(0.12, 0.12, 0.13), metallic=0.6, roughness=0.45)
+  | group("truck/chassis")
+
+windshield = box(1.18, 0.03, 0.55, z0=1.05)
+  | move(0, -2.035, 0)
+  | mat("truck_glass", color=(0.05, 0.10, 0.16), metallic=0.2, roughness=0.15)
+  | group("truck/windshield")
+
+left_window = box(0.03, 0.85, 0.45)
+  | move(-0.708, -1.35, 1.32)
+  | mat("truck_glass", color=(0.05, 0.10, 0.16), metallic=0.2, roughness=0.15)
+  | group("truck/left_window")
+
+right_window = box(0.03, 0.85, 0.45)
+  | move(0.708, -1.35, 1.32)
+  | mat("truck_glass", color=(0.05, 0.10, 0.16), metallic=0.2, roughness=0.15)
+  | group("truck/right_window")
+
+grille = box(0.72, 0.03, 0.20)
+  | move(0, -2.035, 0.82)
+  | mat("truck_trim", color=(0.20, 0.21, 0.23), metallic=0.6, roughness=0.35)
+  | group("truck/grille")
+
+front_bumper = box(1.45, 0.16, 0.20)
+  | move(0, -2.06, 0.42)
+  | mat("truck_bumper", color=(0.55, 0.57, 0.60), metallic=0.7, roughness=0.35)
+  | group("truck/front_bumper")
+
+left_headlight = box(0.22, 0.03, 0.12)
+  | move(-0.48, -2.045, 0.84)
+  | mat("truck_light", color=(1.0, 0.92, 0.62), emissive=(1.0, 0.82, 0.45), emissive_strength=1.2, roughness=0.2)
+  | group("truck/left_headlight")
+
+right_headlight = box(0.22, 0.03, 0.12)
+  | move(0.48, -2.045, 0.84)
+  | mat("truck_light", color=(1.0, 0.92, 0.62), emissive=(1.0, 0.82, 0.45), emissive_strength=1.2, roughness=0.2)
+  | group("truck/right_headlight")
+
+wheel_fl = mk_wheel(-0.64, -1.25) | group("truck/wheel_front_left")
+wheel_fr = mk_wheel(0.64, -1.25) | group("truck/wheel_front_right")
+wheel_rl = mk_wheel(-0.64, 1.15) | group("truck/wheel_rear_left")
+wheel_rr = mk_wheel(0.64, 1.15) | group("truck/wheel_rear_right")
+
+rear_door_left = box(0.60, 0.03, 1.70)
+  | move(-0.31, 2.035, 1.55)
+  | mat("truck_door", color=(0.80, 0.80, 0.77), roughness=0.65)
+  | group("truck/rear_door_left")
+
+rear_door_right = box(0.60, 0.03, 1.70)
+  | move(0.31, 2.035, 1.55)
+  | mat("truck_door", color=(0.80, 0.80, 0.77), roughness=0.65)
+  | group("truck/rear_door_right")
+
+rear_bumper = box(1.40, 0.12, 0.14)
+  | move(0, 2.08, 0.42)
+  | mat("truck_bumper", color=(0.55, 0.57, 0.60), metallic=0.7, roughness=0.35)
+  | group("truck/rear_bumper")

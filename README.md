@@ -22,6 +22,12 @@ A 3D infinite runner game built using the Godot Engine. This project features dy
 4. Click **Import & Edit**.
 5. Press the **Play** button (or `F5`) in the Godot Editor to start the game.
 
+### Obstacle Assets
+Obstacle GLBs are generated from Forma sources in `models/forma/obstacles/`.
+- Rebuild all obstacle GLBs and previews with `./tools/build_obstacles.sh`.
+- Register gameplay metadata in the wrapper scenes under `models/obstacles/`.
+- Batch 1 plan: `docs/obstacle-forma-implementation-plan.md`; batch 2 plan and status: `docs/obstacle-batch-2-implementation-plan.md`.
+
 ### Web Deployment
 This project includes configurations for building and deploying to the web.
 - You can build the web export locally using the provided `build_web_local.sh` script.

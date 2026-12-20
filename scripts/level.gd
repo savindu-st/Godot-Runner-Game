@@ -29,7 +29,12 @@ var tree_templates: Array = []
 var obstacle_templates: Array = []
 
 var _last_tree: int = -1
-var _last_obstacle: int = -1
+var _last_template_by_kind: Dictionary = {}
+
+const FULL_WIDTH_MIN_SEC: float = 60.0
+const FULL_WIDTH_CHANCE: float = 0.08
+const FULL_WIDTH_COOLDOWN_CYCLES: int = 3
+var _gate_cooldown: int = 0
 
 const LANE_SCROLL_SPEED: float = SimConstants.SCROLL_SPEED
 var run_distance: float = 0.0
@@ -278,6 +283,8 @@ func _spawn_map_entry(entry: Dictionary) -> void:
 	match String(entry.get("kind", "")):
 		"coin":
 			_spawn_seeded_coin(entry)
+		"gate":
+			_spawn_seeded_gate(entry)
 		"rock", "obstacle":
 			_spawn_seeded_obstacle(entry)
 
@@ -298,23 +305,46 @@ func _spawn_seeded_coin(entry: Dictionary) -> void:
 func _spawn_seeded_obstacle(entry: Dictionary) -> void:
 	if obstacle_templates.is_empty():
 		return
-	var rng := SeededRng.new(int(entry.object_id) + RunManager.current_seed)
-	var idx: int = rng.randi_mod(obstacle_templates.size())
-	var mover := _make_mover(obstacle_templates[idx])
-	mover.add_to_group("obstacles")
-	mover.set_meta("object_id", int(entry.object_id))
-	mover.set_meta("spawn_lane", int(entry.lane))
-	mover.set_meta("map_distance", float(entry.distance))
-	add_child(mover)
-	mover.global_transform.origin = Vector3(road_spawnx[int(entry.lane)], 0.0, startz)
-	if mover.has_meta("slide_clear"):
-		mover.rotation.y = mover.get_meta("y_rot", PI)
-	elif mover.has_meta("is_car"):
-		var base_rot: float = PI / 2.0 if rng.randf() > 0.5 else -PI / 2.0
-		mover.rotation.y = base_rot + rng.randf_range(-0.25, 0.25)
-	else:
-		mover.rotation.y = rng.randf() * TAU
-	mover.scale = _obstacle_scale_for_template(obstacle_templates[idx], rng)
+	var kind: String = String(entry.get("template_kind", ""))
+	var need_barrier_safe: bool = bool(entry.get("barrier_safe", false))
+	var pool: Array = []
+	for tpl in obstacle_templates:
+		if _is_full_width(tpl):
+			continue
+		if kind != "" and _template_type(tpl) != kind:
+			continue
+		if need_barrier_safe and not _is_barrier_safe(tpl):
+			continue
+		pool.append(tpl)
+	if pool.is_empty():
+		if kind != "" or need_barrier_safe:
+			return
+		pool = _lane_templates()
+	var rng := SeededRng.new(int(entry.get("object_id", 0)) + RunManager.current_seed)
+	var select_key: String = kind if kind != "" else "any"
+	var tpl: Node3D = _pick_obstacle_template(pool, select_key, rng)
+	if tpl == null:
+		return
+	_instantiate_obstacle(tpl, float(road_spawnx[int(entry.get("lane", 1))]), rng, {
+		"object_id": int(entry.get("object_id", 0)),
+		"spawn_lane": int(entry.get("lane", 1)),
+		"map_distance": float(entry.get("distance", 0.0)),
+	})
+
+
+func _spawn_seeded_gate(entry: Dictionary) -> void:
+	var pool: Array = _templates_full_width()
+	if pool.is_empty():
+		return
+	var rng := SeededRng.new(int(entry.get("object_id", 0)) + RunManager.current_seed)
+	var tpl: Node3D = _pick_obstacle_template(pool, "full_width", rng)
+	if tpl == null:
+		return
+	_instantiate_obstacle(tpl, 0.0, rng, {
+		"object_id": int(entry.get("object_id", 0)),
+		"spawn_lane": 1,
+		"map_distance": float(entry.get("distance", 0.0)),
+	})
 
 
 func _lane_index_from_x(x: float) -> int:
@@ -752,11 +782,7 @@ func _load_nature() -> void:
 			_collect_glb(glb_path, tree_templates)
 		
 	if map_obstacles.is_empty():
-		var OBSTACLE_MODELS: Array = [
-			"res://models/city/trash_can.tscn",
-			"res://models/city/fire_hydrant.tscn",
-			"res://models/city/jersey_barrier.tscn",
-		]
+		var OBSTACLE_MODELS: Array = []
 		_collect(OBSTACLE_MODELS, obstacle_templates)
 	else:
 		_collect_packed(map_obstacles, obstacle_templates)
@@ -770,11 +796,12 @@ func _obstacle_scale_for_template(tpl: Node3D, rng: SeededRng = null) -> Vector3
 	var h: float = maxf(float(tpl.get_meta("height", 1.0)), 0.01)
 	var target_h: float
 	if tpl.has_meta("target_height"):
-		target_h = tpl.get_meta("target_height")
-		if rng:
-			target_h *= rng.randf_range(0.9, 1.1)
-		else:
-			target_h *= randf_range(0.9, 1.1)
+		target_h = float(tpl.get_meta("target_height"))
+		if not bool(tpl.get_meta("fixed_scale", false)):
+			if rng:
+				target_h *= rng.randf_range(0.9, 1.1)
+			else:
+				target_h *= randf_range(0.9, 1.1)
 	else:
 		if rng:
 			target_h = rng.randf_range(0.82, 1.05)
@@ -782,6 +809,110 @@ func _obstacle_scale_for_template(tpl: Node3D, rng: SeededRng = null) -> Vector3
 			target_h = randf_range(0.82, 1.05)
 	var s: float = target_h / h
 	return Vector3(s, s, s)
+
+
+func _template_type(tpl: Node3D) -> String:
+	if tpl.has_meta("obstacle_type"):
+		return String(tpl.get_meta("obstacle_type"))
+	if tpl.has_meta("slide_clear"):
+		return "slide"
+	if tpl.has_meta("tall"):
+		return "tall"
+	return "jump"
+
+
+func _is_barrier_safe(tpl: Node3D) -> bool:
+	return bool(tpl.get_meta("barrier_safe", _template_type(tpl) == "jump"))
+
+
+func _is_full_width(tpl: Node3D) -> bool:
+	return bool(tpl.get_meta("full_width", false))
+
+
+func _lane_templates() -> Array:
+	var pool: Array = []
+	for tpl in obstacle_templates:
+		if not _is_full_width(tpl):
+			pool.append(tpl)
+	return pool
+
+
+func _templates_for_kind(kind: String) -> Array:
+	var pool: Array = []
+	for tpl in obstacle_templates:
+		if _template_type(tpl) == kind and not _is_full_width(tpl):
+			pool.append(tpl)
+	return pool
+
+
+func _templates_full_width() -> Array:
+	var pool: Array = []
+	for tpl in obstacle_templates:
+		if _template_type(tpl) == "slide" and _is_full_width(tpl):
+			pool.append(tpl)
+	return pool
+
+
+func _pick_obstacle_kind() -> String:
+	var t: float = clampf(RunManager.run_scroll_elapsed_sec() / 90.0, 0.0, 1.0)
+	var jump_weight: float = lerpf(0.60, 0.45, t)
+	var slide_weight: float = lerpf(0.25, 0.30, t)
+	var tall_weight: float = lerpf(0.15, 0.25, t)
+	var roll: float = randf() * (jump_weight + slide_weight + tall_weight)
+	if roll < jump_weight:
+		return "jump"
+	if roll < jump_weight + slide_weight:
+		return "slide"
+	return "tall"
+
+
+func _pick_obstacle_template(pool: Array, kind: String = "", rng: SeededRng = null) -> Node3D:
+	if pool.is_empty():
+		return null
+	var candidates: Array = pool
+	if pool.size() > 1:
+		var last: Node3D = _last_template_by_kind.get(kind, null)
+		if last != null:
+			candidates = []
+			for tpl in pool:
+				if tpl != last:
+					candidates.append(tpl)
+	var idx: int = rng.randi_mod(candidates.size()) if rng != null else randi() % candidates.size()
+	var picked: Node3D = candidates[idx]
+	_last_template_by_kind[kind] = picked
+	return picked
+
+
+func _full_width_roll_passes(elapsed_sec: float, cooldown: int, roll: float) -> bool:
+	return elapsed_sec >= FULL_WIDTH_MIN_SEC and cooldown <= 0 and roll < FULL_WIDTH_CHANCE
+
+
+func _spawn_full_width_event() -> bool:
+	var pool: Array = _templates_full_width()
+	if pool.is_empty():
+		return false
+	var tpl: Node3D = _pick_obstacle_template(pool, "full_width")
+	if tpl == null:
+		return false
+	_instantiate_obstacle(tpl, 0.0)
+	_gate_cooldown = FULL_WIDTH_COOLDOWN_CYCLES
+	return true
+
+
+func _apply_obstacle_yaw(mover: Node3D, rng: SeededRng = null) -> void:
+	if mover.has_meta("fixed_yaw"):
+		mover.rotation.y = float(mover.get_meta("fixed_yaw"))
+		return
+	if mover.has_meta("slide_clear"):
+		mover.rotation.y = float(mover.get_meta("y_rot", PI))
+		return
+	var roll: float = rng.randf() if rng != null else randf()
+	if mover.has_meta("is_car"):
+		var jitter: float = rng.randf_range(-0.25, 0.25) if rng != null else randf_range(-0.25, 0.25)
+		var base_rot: float = PI / 2.0 if roll > 0.5 else -PI / 2.0
+		mover.rotation.y = base_rot + jitter
+		return
+	mover.rotation.y = roll * TAU
 
 
 func _collect(paths: Array, into: Array) -> void:
@@ -815,16 +946,24 @@ func _collect_packed(packed_scenes: Array[PackedScene], into: Array) -> void:
 		var inst: Node3D = p.instantiate() as Node3D
 		if inst == null:
 			continue
+		add_child(inst)
+		inst.force_update_transform()
 		var meshes: Array = []
 		_gather_meshes(inst, meshes)
-		var max_y: float = 0.01
+		var combined := AABB()
+		var has_bounds: bool = false
 		for m in meshes:
-			if m is MeshInstance3D:
-				var aabb = m.get_aabb()
-				var top_y = m.transform.origin.y + aabb.position.y + aabb.size.y
-				if top_y > max_y:
-					max_y = top_y
-		inst.set_meta("height", max_y)
+			if m is MeshInstance3D and m.mesh:
+				var mesh_inst := m as MeshInstance3D
+				mesh_inst.force_update_transform()
+				var bounds: AABB = mesh_inst.global_transform * mesh_inst.get_aabb()
+				combined = bounds if not has_bounds else combined.merge(bounds)
+				has_bounds = true
+		remove_child(inst)
+		if not has_bounds:
+			inst.free()
+			continue
+		inst.set_meta("height", combined.size.y)
 		into.append(inst)
 
 func _collect_glb(path: String, into: Array) -> void:
@@ -1078,31 +1217,45 @@ func _on_spawn_obstacle_timer_timeout():
 	spawn_obstacle_timer.wait_time = randf_range(1.6, 2.8)
 	if obstacle_templates.is_empty():
 		return
+	if _gate_cooldown > 0:
+		_gate_cooldown -= 1
+	elif _full_width_roll_passes(RunManager.run_scroll_elapsed_sec(), _gate_cooldown, randf()):
+		if _spawn_full_width_event():
+			return
 	var lanes: Array = [0, 1, 2]
 	lanes.shuffle()
 	var block_count: int = 1 + (randi() % 2)
+	var kind: String = _pick_obstacle_kind()
+	var pool: Array = _templates_for_kind(kind)
+	if pool.is_empty():
+		pool = _lane_templates()
+	if pool.is_empty():
+		return
 	for i in block_count:
-		_spawn_obstacle(lanes[i])
+		_spawn_obstacle(lanes[i], pool, kind)
 
 
-func _spawn_obstacle(lane_idx: int) -> void:
-	var idx: int = randi() % obstacle_templates.size()
-	if obstacle_templates.size() > 1 and idx == _last_obstacle:
-		idx = (idx + 1) % obstacle_templates.size()
-	_last_obstacle = idx
+func _spawn_obstacle(lane_idx: int, pool: Array = [], kind: String = "") -> void:
+	if pool.is_empty():
+		pool = _lane_templates()
+	if pool.is_empty():
+		return
+	var tpl: Node3D = _pick_obstacle_template(pool, kind)
+	if tpl == null:
+		return
+	_instantiate_obstacle(tpl, float(road_spawnx[lane_idx]))
 
-	var mover := _make_mover(obstacle_templates[idx])
+
+func _instantiate_obstacle(tpl: Node3D, x: float, rng: SeededRng = null, metadata: Dictionary = {}) -> Node3D:
+	var mover := _make_mover(tpl)
 	mover.add_to_group("obstacles")
+	for key in metadata:
+		mover.set_meta(key, metadata[key])
 	add_child(mover)
-	mover.global_transform.origin = Vector3(road_spawnx[lane_idx], 0.0, startz)
-	if mover.has_meta("slide_clear"):
-		mover.rotation.y = mover.get_meta("y_rot", PI)
-	elif mover.has_meta("is_car"):
-		var base_rot: float = PI / 2.0 if randf() > 0.5 else -PI / 2.0
-		mover.rotation.y = base_rot + randf_range(-0.25, 0.25)
-	else:
-		mover.rotation.y = randf() * TAU
-	mover.scale = _obstacle_scale_for_template(obstacle_templates[idx])
+	mover.global_transform.origin = Vector3(x, 0.0, startz)
+	_apply_obstacle_yaw(mover, rng)
+	mover.scale = _obstacle_scale_for_template(tpl, rng)
+	return mover
 
 
 const HIT_Z: float = 0.9
@@ -1158,6 +1311,19 @@ func _scroll_fences(delta: float, speed: float) -> void:
 			fence_inst.position.z -= _fence_loop_len
 
 
+func _obstacle_hits_player(r: Node3D, pp: Vector3, sliding: bool) -> bool:
+	var rp: Vector3 = r.global_transform.origin
+	var hit_x: float = float(r.get_meta("hit_x", HIT_X))
+	var hit_z: float = float(r.get_meta("hit_z", HIT_Z))
+	if absf(rp.z - pp.z) >= hit_z or absf(rp.x - pp.x) >= hit_x:
+		return false
+	if r.has_meta("slide_clear"):
+		return not sliding
+	if r.has_meta("tall"):
+		return true
+	return pp.y < JUMP_CLEAR_Y
+
+
 func _physics_process(_delta: float) -> void:
 	if _game_stopped():
 		return
@@ -1168,35 +1334,29 @@ func _physics_process(_delta: float) -> void:
 	for r in tree.get_nodes_in_group("obstacles"):
 		if not is_instance_valid(r):
 			continue
-		var rp: Vector3 = r.global_transform.origin
-		if abs(rp.z - pp.z) < HIT_Z and abs(rp.x - pp.x) < HIT_X:
-			var is_overhead := r.has_meta("slide_clear")
-			if is_overhead:
-				if player.is_sliding:
-					continue
-			else:
-				if pp.y >= JUMP_CLEAR_Y:
-					continue
+		if not _obstacle_hits_player(r, pp, player.is_sliding):
+			continue
 
-			# Power-Up mitigations: Rocket boost / invulnerability or shield absorption
-			if player.has_method("is_invulnerable") and player.is_invulnerable():
-				r.queue_free()
-				continue
-			if player.has_method("has_shield") and player.has_shield():
-				player.consume_shield()
-				r.queue_free()
-				continue
+		# Power-Up mitigations: Rocket boost / invulnerability or shield absorption
+		if player.has_method("is_invulnerable") and player.is_invulnerable():
+			r.queue_free()
+			continue
+		if player.has_method("has_shield") and player.has_shield():
+			player.consume_shield()
+			r.queue_free()
+			continue
 
-			if SimConstants.SECURE_SPAWNS:
-				var oid: int = int(r.get_meta("object_id", -1))
-				var lane: int = int(r.get_meta("spawn_lane", _lane_index_from_x(rp.x)))
-				var dist: float = float(r.get_meta("map_distance", get_segment_distance()))
-				# Failed jump: jump_start is logged at takeoff; log land before crash so replay
-				# knows the player hit the obstacle low, not cleared it while airborne.
-				if player.is_jumping:
-					pass # TODO: log jump land before crash
-				player.die()
-				RunManager.submit_finish(dist)
-			else:
-				player.die()
-			return
+		if SimConstants.SECURE_SPAWNS:
+			var rp: Vector3 = r.global_transform.origin
+			var oid: int = int(r.get_meta("object_id", -1))
+			var lane: int = int(r.get_meta("spawn_lane", _lane_index_from_x(rp.x)))
+			var dist: float = float(r.get_meta("map_distance", get_segment_distance()))
+			# Failed jump: jump_start is logged at takeoff; log land before crash so replay
+			# knows the player hit the obstacle low, not cleared it while airborne.
+			if player.is_jumping:
+				pass # TODO: log jump land before crash
+			player.die()
+			RunManager.submit_finish(dist)
+		else:
+			player.die()
+		return

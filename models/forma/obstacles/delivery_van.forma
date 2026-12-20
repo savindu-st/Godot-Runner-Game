@@ -1,0 +1,117 @@
+# Delivery van — tall lane-change blocker, front faces -Y, base at Z=0.
+# Footprint 1.50 x 4.15 m, height 2.25 m. Budget: 900 tris.
+
+def mk_wheel(px, py) = cyl(0.32, 0.16, segs=16, axis="x")
+  | move(px, py, 0.32)
+  | mat("van_tyre", color=(0.06, 0.06, 0.06), roughness=0.9)
+
+chassis = box(1.24, 3.55, 0.18, z0=0.32)
+  | move(0, 0.10, 0)
+  | mat("van_chassis", color=(0.12, 0.12, 0.13), metallic=0.6, roughness=0.45)
+  | group("van/chassis")
+
+cargo = box(1.44, 2.62, 1.62, z0=0.58)
+  | move(0, 0.75, 0)
+  | mat("van_body", color=(0.88, 0.87, 0.82), roughness=0.55)
+  | group("van/cargo")
+
+roof_cap = box(1.40, 2.48, 0.06, z0=2.19)
+  | move(0, 0.75, 0)
+  | mat("van_roof", color=(0.80, 0.80, 0.76), roughness=0.6)
+  | group("van/roof_cap")
+
+cab = box(1.40, 1.28, 1.38, z0=0.54)
+  | move(0, -0.94, 0)
+  | mat("van_cab", color=(0.12, 0.40, 0.56), metallic=0.25, roughness=0.42)
+  | group("van/cab")
+
+hood = box(1.38, 0.62, 0.40, z0=0.52)
+  | move(0, -1.72, 0)
+  | mat("van_cab", color=(0.12, 0.40, 0.56), metallic=0.25, roughness=0.42)
+  | group("van/hood")
+
+front_bumper = box(1.50, 0.14, 0.20, z0=0.36)
+  | move(0, -2.005, 0)
+  | mat("van_bumper", color=(0.55, 0.57, 0.60), metallic=0.7, roughness=0.35)
+  | group("van/front_bumper")
+
+rear_bumper = box(1.46, 0.10, 0.16, z0=0.38)
+  | move(0, 2.025, 0)
+  | mat("van_bumper", color=(0.55, 0.57, 0.60), metallic=0.7, roughness=0.35)
+  | group("van/rear_bumper")
+
+windshield = box(1.20, 0.035, 0.68)
+  | rot(-18, 0, 0)
+  | move(0, -1.60, 1.48)
+  | mat("van_glass", color=(0.05, 0.10, 0.16), metallic=0.2, roughness=0.15)
+  | group("van/windshield")
+
+left_window = box(0.026, 0.72, 0.48)
+  | move(-0.714, -0.98, 1.38)
+  | mat("van_glass", color=(0.05, 0.10, 0.16), metallic=0.2, roughness=0.15)
+  | group("van/left_window")
+
+right_window = box(0.026, 0.72, 0.48)
+  | move(0.714, -0.98, 1.38)
+  | mat("van_glass", color=(0.05, 0.10, 0.16), metallic=0.2, roughness=0.15)
+  | group("van/right_window")
+
+grille = box(0.72, 0.03, 0.20)
+  | move(0, -2.04, 0.76)
+  | mat("van_trim", color=(0.20, 0.21, 0.23), metallic=0.6, roughness=0.35)
+  | group("van/grille")
+
+left_headlight = box(0.24, 0.03, 0.12)
+  | move(-0.48, -2.04, 0.78)
+  | mat("van_light", color=(1.0, 0.92, 0.62), emissive=(1.0, 0.82, 0.45), emissive_strength=1.2, roughness=0.2)
+  | group("van/left_headlight")
+
+right_headlight = box(0.24, 0.03, 0.12)
+  | move(0.48, -2.04, 0.78)
+  | mat("van_light", color=(1.0, 0.92, 0.62), emissive=(1.0, 0.82, 0.45), emissive_strength=1.2, roughness=0.2)
+  | group("van/right_headlight")
+
+left_panel = box(0.022, 1.60, 0.58)
+  | move(-0.732, 0.85, 1.38)
+  | mat("van_panel", color=(0.06, 0.52, 0.56), roughness=0.5)
+  | group("van/left_panel")
+
+right_panel = box(0.022, 1.60, 0.58)
+  | move(0.732, 0.85, 1.38)
+  | mat("van_panel", color=(0.06, 0.52, 0.56), roughness=0.5)
+  | group("van/right_panel")
+
+left_stripe = box(0.024, 1.48, 0.14)
+  | move(-0.734, 0.85, 0.98)
+  | mat("van_accent", color=(0.95, 0.48, 0.08), roughness=0.55)
+  | group("van/left_stripe")
+
+right_stripe = box(0.024, 1.48, 0.14)
+  | move(0.734, 0.85, 0.98)
+  | mat("van_accent", color=(0.95, 0.48, 0.08), roughness=0.55)
+  | group("van/right_stripe")
+
+left_logo = box(0.024, 0.34, 0.26)
+  | move(-0.735, 0.85, 1.42)
+  | mat("van_logo", color=(0.95, 0.95, 0.91), roughness=0.6)
+  | group("van/left_logo")
+
+right_logo = box(0.024, 0.34, 0.26)
+  | move(0.735, 0.85, 1.42)
+  | mat("van_logo", color=(0.95, 0.95, 0.91), roughness=0.6)
+  | group("van/right_logo")
+
+rear_door_left = box(0.66, 0.024, 1.44, z0=0.68)
+  | move(-0.35, 2.062, 0)
+  | mat("van_door", color=(0.82, 0.82, 0.77), roughness=0.65)
+  | group("van/rear_door_left")
+
+rear_door_right = box(0.66, 0.024, 1.44, z0=0.68)
+  | move(0.35, 2.062, 0)
+  | mat("van_door", color=(0.82, 0.82, 0.77), roughness=0.65)
+  | group("van/rear_door_right")
+
+wheel_fl = mk_wheel(-0.62, -1.36) | group("van/wheel_front_left")
+wheel_fr = mk_wheel(0.62, -1.36) | group("van/wheel_front_right")
+wheel_rl = mk_wheel(-0.62, 1.30) | group("van/wheel_rear_left")
+wheel_rr = mk_wheel(0.62, 1.30) | group("van/wheel_rear_right")

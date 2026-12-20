@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/obstacles/hanging_banner.glb" id="1"]
+
+[node name="HangingBanner" type="Node3D"]
+metadata/target_height = 2.45
+metadata/obstacle_type = "slide"
+metadata/slide_clear = true
+metadata/fixed_yaw = 0.0
+metadata/hit_z = 0.7
+
+[node name="Model" parent="." instance=ExtResource("1")]

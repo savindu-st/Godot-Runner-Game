@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/obstacles/striped_drum.glb" id="1"]
+
+[node name="StripedDrum" type="Node3D"]
+metadata/target_height = 0.92
+metadata/obstacle_type = "jump"
+metadata/barrier_safe = true
+metadata/fixed_yaw = 0.0
+
+[node name="Model" parent="." instance=ExtResource("1")]

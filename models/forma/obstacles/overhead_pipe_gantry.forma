@@ -1,0 +1,81 @@
+# Overhead utility pipe gantry — slide-under, front faces -Y, base at Z=0.
+# Footprint 1.55 x 0.46 m, height 2.35 m. Pipe underside at 0.98 m.
+# Budget: 550 tris.
+
+POST_X = 0.68
+PIPE_Z = 1.08
+PIPE_R = 0.10
+
+def mk_post(x) = box(0.12, 0.12, 2.30, z0=0)
+  | move(x, 0, 0)
+  | mat("gantry_steel", color=(0.30, 0.35, 0.41), metallic=0.65, roughness=0.4)
+
+def mk_base(x) = box(0.19, 0.46, 0.05, z0=0)
+  | move(x, 0, 0)
+  | mat("gantry_base", color=(0.15, 0.17, 0.20), metallic=0.55, roughness=0.5)
+
+left_post = mk_post(-POST_X) | group("gantry/left_post")
+right_post = mk_post(POST_X) | group("gantry/right_post")
+left_base = mk_base(-POST_X) | group("gantry/left_base")
+right_base = mk_base(POST_X) | group("gantry/right_base")
+
+left_brace = box(0.06, 0.06, 0.83)
+  | rot(0, -20, 0)
+  | move(-0.55, 0, 0.42)
+  | mat("gantry_steel", color=(0.30, 0.35, 0.41), metallic=0.65, roughness=0.4)
+  | group("gantry/left_brace")
+
+right_brace = box(0.06, 0.06, 0.83)
+  | rot(0, 20, 0)
+  | move(0.55, 0, 0.42)
+  | mat("gantry_steel", color=(0.30, 0.35, 0.41), metallic=0.65, roughness=0.4)
+  | group("gantry/right_brace")
+
+top_beam = box(1.55, 0.14, 0.10, z0=2.25)
+  | mat("gantry_beam", color=(0.92, 0.66, 0.08), roughness=0.55, metallic=0.2)
+  | group("gantry/top_beam")
+
+pipe = cyl(PIPE_R, 1.36, segs=12, axis="x")
+  | move(0, 0, PIPE_Z)
+  | mat("gantry_pipe", color=(0.26, 0.44, 0.49), metallic=0.55, roughness=0.35)
+  | group("gantry/pipe")
+
+def mk_flange(x) = cyl(0.14, 0.06, segs=10, axis="x")
+  | move(x, 0, PIPE_Z)
+  | mat("gantry_flange", color=(0.46, 0.50, 0.55), metallic=0.7, roughness=0.32)
+
+left_flange = mk_flange(-0.56) | group("gantry/left_flange")
+right_flange = mk_flange(0.56) | group("gantry/right_flange")
+
+def mk_band(x, mname, col) = cyl(0.104, 0.16, segs=8, axis="x")
+  | move(x, 0, PIPE_Z)
+  | mat(mname, color=col, roughness=0.6)
+
+band_0 = mk_band(-0.36, "gantry_yellow", (0.95, 0.66, 0.06)) | group("gantry/band_0")
+band_1 = mk_band(-0.18, "gantry_black", (0.08, 0.08, 0.07)) | group("gantry/band_1")
+band_2 = mk_band(0.00, "gantry_yellow", (0.95, 0.66, 0.06)) | group("gantry/band_2")
+band_3 = mk_band(0.18, "gantry_black", (0.08, 0.08, 0.07)) | group("gantry/band_3")
+band_4 = mk_band(0.36, "gantry_yellow", (0.95, 0.66, 0.06)) | group("gantry/band_4")
+
+# Front-facing valve handwheel on the pipe centre.
+hub = cyl(0.05, 0.07, segs=8, axis="y")
+  | move(0, -0.145, PIPE_Z)
+  | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45)
+  | group("gantry/valve_hub")
+
+spoke_h = box(0.21, 0.022, 0.026)
+  | move(0, -0.19, PIPE_Z)
+  | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45)
+  | group("gantry/valve_spoke_h")
+
+spoke_v = box(0.026, 0.022, 0.21)
+  | move(0, -0.19, PIPE_Z)
+  | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45)
+  | group("gantry/valve_spoke_v")
+
+ring_0 = box(0.12, 0.024, 0.032) | rot(0, -90, 0) | move(0.115, -0.19, PIPE_Z) | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45) | group("gantry/ring_0")
+ring_1 = box(0.12, 0.024, 0.032) | rot(0, -150, 0) | move(0.0575, -0.19, PIPE_Z + 0.0996) | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45) | group("gantry/ring_1")
+ring_2 = box(0.12, 0.024, 0.032) | rot(0, -210, 0) | move(-0.0575, -0.19, PIPE_Z + 0.0996) | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45) | group("gantry/ring_2")
+ring_3 = box(0.12, 0.024, 0.032) | rot(0, -270, 0) | move(-0.115, -0.19, PIPE_Z) | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45) | group("gantry/ring_3")
+ring_4 = box(0.12, 0.024, 0.032) | rot(0, -330, 0) | move(-0.0575, -0.19, PIPE_Z - 0.0996) | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45) | group("gantry/ring_4")
+ring_5 = box(0.12, 0.024, 0.032) | rot(0, -390, 0) | move(0.0575, -0.19, PIPE_Z - 0.0996) | mat("gantry_valve", color=(0.80, 0.18, 0.10), metallic=0.35, roughness=0.45) | group("gantry/ring_5")

@@ -1,0 +1,14 @@
+# Per-asset budgets enforced by tools/build_obstacles.sh
+# name	max_tris	max_glb_bytes
+traffic_cone_cluster	700	11000
+construction_barricade	400	9000
+striped_drum	350	10000
+planter_box	800	24000
+roadwork_gate	600	10000
+box_truck	1200	20000
+newspaper_boxes	450	16000
+overturned_cart	650	22500
+hanging_banner	450	15500
+overhead_pipe_gantry	550	21500
+delivery_van	900	25000
+full_width_scaffold_gate	900	19000
